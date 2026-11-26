@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HYDRONEX AI | Water Network Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Segoe UI,sans-serif}
+:root{--bg:#061421;--panel:#0b2234;--panel2:#102b40;--line:#1b526b;--cyan:#36c9ee;--green:#49d39a;--muted:#91aebe;--white:#e8f5fb}
+body{background:radial-gradient(ellipse at 50% 0%,#10324a 0,#061421 60%);color:var(--white);min-height:100vh;font-size:13px}
+header{height:58px;padding:0 22px;background:linear-gradient(90deg,#092238,#123c53,#092238);border-bottom:1px solid #24718b;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}.brand-mark{font-size:25px;color:var(--cyan)}.brand-title{font-weight:900;letter-spacing:1.7px;font-size:19px}.brand-subtitle{font-size:9px;color:#a9c6d5;letter-spacing:1.5px;margin-top:4px}
+.header-right{display:flex;align-items:center;gap:14px;color:#b8d3df;font-size:10px}.live-pill{border:1px solid #287d6a;color:#68e3ac;background:#0b302f;padding:7px 11px;border-radius:3px;letter-spacing:1px}
+main{max-width:1800px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(210px, .92fr) minmax(420px,2.15fr) minmax(230px, .98fr);gap:10px}
+.column{display:flex;flex-direction:column;gap:10px;min-width:0}.panel{background:linear-gradient(145deg,rgba(14,42,61,.98),rgba(7,27,43,.98));border:1px solid #1d4d65;border-radius:4px;overflow:hidden;box-shadow:0 5px 18px #0005;min-width:0}.panel-head{height:31px;padding:8px 10px;background:linear-gradient(90deg,#174a59,#12384d);border-bottom:1px solid #28647a;color:#d7f4f4;font-weight:700;font-size:11px;letter-spacing:.35px;display:flex;justify-content:space-between;align-items:center}.panel-body{padding:10px}.muted{color:var(--muted)}.tiny{font-size:9px;color:#8daebe}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0a1d2d;border:1px solid #1a455c;padding:10px 8px;min-height:67px}.metric strong{display:block;font-size:18px;color:var(--cyan);margin:5px 0 3px}.metric span{font-size:9px;color:#a6c2d0;text-transform:uppercase;letter-spacing:.5px}.metric small{font-size:9px;color:#6c9bad}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:7px}.gauge{background:#091c2b;border:1px solid #19465d;padding:10px 5px;text-align:center}.gauge-ring{width:76px;height:76px;border-radius:50%;margin:3px auto 7px;display:grid;place-items:center;background:conic-gradient(#3bc9ed 0 72%,#18394c 72% 100%);position:relative}.gauge-ring:before{content:"";position:absolute;inset:7px;background:#0a1d2d;border-radius:50%}.gauge-ring b{position:relative;font-size:17px;color:#e8fbff}.gauge label{font-size:9px;color:#9ab7c7}.mini-chart{height:125px;position:relative}.health-bar{height:9px;background:#203e4e;border-radius:8px;overflow:hidden;margin:8px 0 5px}.health-bar i{display:block;height:100%;background:linear-gradient(90deg,#31b9dd,#4bd49c);width:88%}.health-legend{display:flex;justify-content:space-between;font-size:9px;color:#a5c0cd}
+.center-column{gap:10px}.top-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.top-metric{background:linear-gradient(145deg,#10506b,#0b2d45);border:1px solid #26728a;text-align:center;padding:10px 5px;min-height:74px}.top-metric .ico{font-size:17px}.top-metric b{display:block;font-size:17px;color:#70e5f5;margin:4px 0}.top-metric span{font-size:8px;color:#c1dce6;letter-spacing:.4px}
+.map-panel{min-height:430px;position:relative;background:#061a2b}.map-panel .panel-head{position:relative;z-index:2}.map-wrap{height:395px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 55%,#103d59 0,#08263e 48%,#061725 100%)}.map-wrap:before{content:"";position:absolute;inset:0;background-image:linear-gradient(28deg,transparent 48%,#1d6d8a22 49%,#1d6d8a22 50%,transparent 51%),linear-gradient(118deg,transparent 48%,#1d6d8a22 49%,#1d6d8a22 50%,transparent 51%);background-size:65px 65px;opacity:.8}.map-svg{position:absolute;inset:0;width:100%;height:100%}.pipe{fill:none;stroke:#087eae;stroke-width:3;opacity:.8;filter:drop-shadow(0 0 4px #14b9ef)}.pipe.secondary{stroke:#1a5579;stroke-width:2;opacity:.9}.pipe.active{stroke:#41d8ee;stroke-width:3.5;stroke-dasharray:9 8;animation:flow 3s linear infinite}.road{fill:none;stroke:#315269;stroke-width:10;opacity:.25}.node{fill:#ffcf56;stroke:#fff0a3;stroke-width:2;filter:drop-shadow(0 0 7px #ffca42)}.node-blue{fill:#40d7f1;stroke:#c5f8ff;stroke-width:2;filter:drop-shadow(0 0 7px #22c9f0)}.map-label{fill:#d9f4ff;font-size:10px;font-weight:bold;paint-order:stroke;stroke:#062033;stroke-width:3px}.map-legend{position:absolute;left:12px;bottom:12px;background:#061725dd;border:1px solid #28617a;padding:9px 11px;font-size:9px;line-height:1.9;color:#b8d7e4}.map-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:5px}.map-tools span{padding:7px;background:#08263bdd;border:1px solid #28718c;border-radius:3px;color:#c7eaf4;font-size:9px}.map-disclaimer{position:absolute;right:12px;bottom:12px;background:#2d2918dd;border:1px solid #8a7135;color:#ffe6a0;padding:7px 9px;font-size:9px;max-width:210px}
+.bottom-center{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}.chart-panel .panel-body{padding:9px}.chart-container{height:210px;position:relative;width:100%}.chart-container canvas{display:block;max-width:100%}.chart-filters{display:flex;gap:7px;margin-bottom:8px}.chart-filters select{min-width:0;width:50%;padding:7px;background:#071b2a;color:#dff5ff;border:1px solid #31586b;border-radius:3px;font-size:10px}.btn{padding:8px 11px;background:linear-gradient(90deg,#087da4,#1bb5ce);border:0;color:#041a27;font-weight:bold;border-radius:3px;cursor:pointer;font-size:10px;margin-top:8px}.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.6;cursor:wait}.result{margin-top:8px;padding:9px;background:#0b2c3d;border-left:3px solid var(--cyan);color:#8ee8f3;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.hidden{display:none}.alert-count{display:inline-block;color:#ffc0a0;background:#482b25;border:1px solid #774535;padding:5px 8px;font-size:10px;margin:8px 0}.alert-item{padding:9px;margin:7px 0;background:#102b3b;border-left:3px solid #ff9c62;border-radius:2px}.right-column #anomalyList{max-height:470px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#28718c #091d2b}.right-column #anomalyList::-webkit-scrollbar{width:6px}.right-column #anomalyList::-webkit-scrollbar-thumb{background:#28718c;border-radius:6px}.alert-heading{font-size:10px;color:#ffc18c;font-weight:bold}.alert-time{font-size:9px;color:#9ab7c7;margin:5px 0}.alert-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.alert-metric{background:#091d2b;padding:5px;min-width:0}.alert-metric span{display:block;color:#8caebf;font-size:8px}.alert-metric strong{font-size:9px;overflow-wrap:anywhere}.anomaly-score{display:flex;justify-content:space-between;gap:5px;margin-top:5px;color:#f5b889;font-size:9px}.small-note{font-size:9px;color:#829eae;line-height:1.5;margin-top:7px}.maintenance-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 0;border-bottom:1px solid #1b3c4f;font-size:9px}.maintenance-row b{color:#d8edf5;font-weight:500}.maintenance-row span{color:#7edbb1}.status-bars{display:grid;grid-template-columns:75px 1fr;gap:8px;align-items:center;margin:8px 0;font-size:9px;color:#a9c4d1}.bars{display:flex;gap:3px}.bars i{height:8px;flex:1;background:#1c5263;border-radius:1px}.bars i.on{background:#39bd91;box-shadow:0 0 5px #39bd9166}
+.prediction-panel .panel-body{padding:10px}.insight-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.insight-grid .metric{min-width:0}.insight-grid .metric strong{font-size:15px;overflow-wrap:anywhere}@media(max-width:700px){.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.form-grid label{display:block;font-size:9px;color:#a7c4d2;margin-bottom:5px}.form-grid input{width:100%;padding:8px;background:#061a29;border:1px solid #31586b;color:#fff;border-radius:3px;font-size:10px}
+footer{text-align:center;padding:12px;color:#66899b;border-top:1px solid #153c51;font-size:9px}
+@keyframes flow{to{stroke-dashoffset:-68}}
+@media(max-width:1050px){main{grid-template-columns:minmax(190px,.8fr) minmax(350px,1.6fr)}.right-column{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.map-wrap{height:350px}.map-panel{min-height:385px}}
+@media(max-width:700px){header{height:auto;padding:12px;align-items:flex-start}.brand-title{font-size:15px}.header-right{font-size:9px;flex-direction:column;align-items:flex-end}main{display:flex;flex-direction:column;padding:8px}.left-column,.right-column{display:grid;grid-template-columns:1fr 1fr}.center-column{order:-1}.map-wrap{height:300px}.map-panel{min-height:335px}.bottom-center{grid-template-columns:1fr}.top-metrics{grid-template-columns:repeat(2,1fr)}.right-column{grid-column:auto}.form-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.left-column,.right-column{display:flex}.map-wrap{height:260px}.map-panel{min-height:295px}.alert-metrics{grid-template-columns:1fr 1fr 1fr}}
+
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand"><div class="brand-mark">◢</div><div><div class="brand-title">HYDRONEX AI</div><div class="brand-subtitle">INTELLIGENT WATER NETWORK COMMAND CENTER</div></div></div>
+ <div class="header-right"><span>SMART WATER · STRONGER CITIES</span><span class="live-pill">● AI SYSTEM ONLINE</span><span id="backendStatus">Checking backend...</span><span class="status-dot" id="statusDot" style="display:none"></span></div>
+</header>
+<main>
+ <aside class="column left-column">
+  <section class="panel"><div class="panel-head">SYSTEM PRESSURE & FLOW <span>•••</span></div><div class="panel-body"><div class="gauges">
+   <div class="gauge"><div class="gauge-ring"><b>65</b></div><label>PRESSURE · PSI</label><div class="tiny">Illustrative demo</div></div>
+   <div class="gauge"><div class="gauge-ring" style="background:conic-gradient(#4bd49c 0 80%,#18394c 80%)"><b>800</b></div><label>FLOW · GPM</label><div class="tiny">Illustrative demo</div></div>
+  </div><div class="small-note">Gauge values are illustrative, not connected to live pressure sensors.</div></div></section>
+  <section class="panel"><div class="panel-head">REAL-TIME CONSUMPTION <span>DEMO</span></div><div class="panel-body"><div class="mini-chart"><canvas id="consumptionChart"></canvas></div><div class="tiny">Illustrative consumption trend · not live telemetry</div></div></section>
+  <section class="panel"><div class="panel-head">NETWORK PIPE CONDITION</div><div class="panel-body"><div style="display:flex;align-items:center;gap:12px"><div class="gauge-ring" style="width:86px;height:86px;flex-shrink:0;background:conic-gradient(#48d39a 0 88%,#244355 88%)"><b>88%</b></div><div style="font-size:9px;line-height:2;color:#a9c5d2"><div>🟢 Good condition: 75%</div><div>🟡 Fair condition: 18%</div><div>🟠 Poor condition: 5%</div><div>🔴 Critical: 2%</div></div></div><div class="small-note">Illustrative network-health distribution.</div></div></section>
+  <section class="panel"><div class="panel-head">LEAKAGE / ANOMALY MONITOR</div><div class="panel-body"><div style="height:125px;background:linear-gradient(135deg,#0c3545,#0b2434);position:relative;overflow:hidden;border:1px solid #28546a"><svg viewBox="0 0 300 140" width="100%" height="100%"><path d="M0 25L300 5M0 55L300 40M0 90L300 70M30 0L55 140M95 0L110 140M170 0L165 140M245 0L225 140" stroke="#32738a" stroke-width="1" fill="none"/><path d="M0 115L300 100M15 0L15 140M280 0L280 140" stroke="#22536a" fill="none"/><g fill="#ff766d" stroke="#ffd1a6" stroke-width="1"><circle cx="62" cy="45" r="5"/><circle cx="145" cy="88" r="5"/><circle cx="230" cy="38" r="5"/></g><g fill="#fff" font-size="8"><text x="55" y="32">!</text><text x="138" y="75">!</text><text x="223" y="25">!</text></g></svg></div><div class="small-note">Illustrative map markers only. Model alerts below are derived from historical SCADA readings, not confirmed leak locations.</div></div></section>
+ </aside>
+ <section class="column center-column">
+  <div class="top-metrics">
+   <div class="top-metric"><div class="ico">💧</div><b>82%</b><span>WATER SOURCE*</span></div>
+   <div class="top-metric"><div class="ico">⚙</div><b>22</b><span>PUMP STATIONS*</span></div>
+   <div class="top-metric"><div class="ico">▦</div><b>45,120</b><span>ASSETS*</span></div>
+   <div class="top-metric"><div class="ico">⌁</div><b>12,500</b><span>SUPPLY L/HR*</span></div>
+  </div>
+  <section class="panel map-panel"><div class="panel-head">WATER DISTRIBUTION NETWORK MAP <span>SCHEMATIC VIEW · DEMO</span></div><div class="map-wrap">
+   <svg class="map-svg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice" aria-label="Illustrative water pipeline network map">
+    <g class="road"><path d="M-20 95L920 420M70 -20L500 520M320 -20L850 520M-20 330L900 100"/></g>
+    <g class="pipe secondary"><path d="M40 80L180 125L320 95L480 165L650 120L850 185M50 250L210 210L360 270L510 225L700 300L870 255M100 430L220 350L400 390L580 340L780 420M180 125L210 210L220 350M320 95L360 270L400 390M480 165L510 225L580 340M650 120L700 300L780 420"/></g>
+    <g class="pipe active"><path d="M65 250L210 210L360 270L510 225L700 300L870 255M180 125L320 95L480 165L650 120"/></g>
+    <g class="pipe"><path d="M40 80L180 125L320 95L480 165L650 120L850 185M100 430L220 350L400 390L580 340L780 420"/></g>
+    <g><circle class="node-blue" cx="180" cy="125" r="8"/><circle class="node-blue" cx="480" cy="165" r="8"/><circle class="node-blue" cx="700" cy="300" r="8"/><circle class="node" cx="320" cy="95" r="7"/><circle class="node" cx="510" cy="225" r="7"/><circle class="node" cx="220" cy="350" r="7"/></g>
+    <g class="map-label"><text x="115" y="108">TREATMENT PLANT</text><text x="420" y="145">PUMP STATION 01</text><text x="705" y="285">ZONE VALVE</text><text x="250" y="78">RESERVOIR NODE</text><text x="535" y="210">FLOW SENSOR</text><text x="160" y="375">DISTRIBUTION NODE</text></g>
+   </svg>
+   <div class="map-tools"><span>＋ ZOOM IN</span><span>－ ZOOM OUT</span><span>◈ LAYERS</span></div>
+   <div class="map-legend">━ <span style="color:#4bdcf4">Main pipeline</span><br>━ <span style="color:#24799b">Distribution line</span><br>● <span style="color:#ffd15d">Network node</span><br>● <span style="color:#4bdcf4">Pump / sensor</span></div>
+   <div class="map-disclaimer">Illustrative network schematic — not a geographic or live SCADA map.</div>
+  </div></section>
+  <div class="bottom-center">
+   <section class="panel chart-panel"><div class="panel-head">AI FLOW ANALYTICS · HISTORICAL 2018</div><div class="panel-body">
+    <div class="chart-filters"><select id="dateFilter"><option value="all">Full Year 2018</option><option value="q1">January – March</option><option value="q2">April – June</option><option value="q3">July – September</option><option value="q4">October – December</option></select><select id="sensorFilter"><option value="both">Both Sensors</option><option value="p227">p227 Only</option><option value="p235">p235 Only</option></select></div>
+    <div class="chart-container"><canvas id="flowChart"></canvas></div><button class="btn" onclick="exportFilteredFlowCSV()">↓ EXPORT CSV</button><div id="chartStatus" class="small-note">Loading historical flow data...</div>
+   </div></section>
+   <section class="panel"><div class="panel-head">WATER MAIN BREAKS · TREND</div><div class="panel-body"><div class="mini-chart" style="height:210px"><canvas id="breakChart"></canvas></div><div class="small-note">Illustrative monthly break counts — not present in the SCADA dataset.</div></div></section>
+  </div>
+  <section class="panel prediction-panel"><div class="panel-head">AI FLOW PREDICTION & FORECAST</div><div class="panel-body">
+   <div class="form-grid"><div><label for="lag">PREVIOUS DAY FLOW (m³/hr)</label><input type="number" id="lag" value="90.85" min="0" step="any"></div><div><label for="mean">7-DAY ROLLING MEAN</label><input type="number" id="mean" value="89.15" min="0" step="any"></div><div><label for="std">7-DAY ROLLING STD DEV</label><input type="number" id="std" value="3.22" min="0" step="any"></div></div>
+   <button class="btn" id="predictButton" onclick="predictFlow()">RUN AI PREDICTION</button><div id="predictionResult" class="result hidden"></div>
+   <button class="btn" id="forecastButton" onclick="loadLatestPrediction()">GENERATE HISTORICAL NEXT-DAY FORECAST</button><div id="latestResult" class="result hidden"></div>
+   <div class="small-note">Forecast is based on historical data ending 31 December 2018; it is not a live 2026 forecast.</div>
+  </div></section>
+  <section class="panel"><div class="panel-head">HISTORICAL NETWORK INSIGHTS <span>DATA-DERIVED</span></div><div class="panel-body">
+   <div class="insight-grid">
+    <div class="metric"><span>p227 Average Flow</span><strong id="insightP227Avg">—</strong><small>m³/hour · selected period</small></div>
+    <div class="metric"><span>p235 Average Flow</span><strong id="insightP235Avg">—</strong><small>m³/hour · selected period</small></div>
+    <div class="metric"><span>p227 Peak Flow</span><strong id="insightP227Max">—</strong><small>m³/hour · selected period</small></div>
+    <div class="metric"><span>p235 Peak Flow</span><strong id="insightP235Max">—</strong><small>m³/hour · selected period</small></div>
+   </div>
+   <div class="small-note" id="insightPeriod">Waiting for historical SCADA data...</div>
+  </div></section>
+ </section>
+ <aside class="column right-column">
+  <section class="panel"><div class="panel-head">SUPPLY & DEMAND <span>DEMO VALUES</span></div><div class="panel-body"><div class="metric-grid"><div class="metric"><span>Supply</span><strong>65 PSI</strong><small>Illustrative value</small></div><div class="metric"><span>Total demand</span><strong>800 GPM</strong><small>Illustrative value</small></div><div class="metric"><span>System demand</span><strong>800 GPM</strong><small>Demo indicator</small></div><div class="metric"><span>Supply remaining</span><strong>—</strong><small>Not available in dataset</small></div></div></div></section>
+  <section class="panel"><div class="panel-head">PLANT & STATION STATISTICS</div><div class="panel-body"><div class="mini-chart"><canvas id="plantChart"></canvas></div><div class="small-note">Illustrative plant statistics, not measured by the supplied dataset.</div></div></section>
+  <section class="panel"><div class="panel-head">ACTIVE MAINTENANCE <span>DEMO</span></div><div class="panel-body"><div class="maintenance-row"><b>North Treatment Plant</b><span>● Normal</span></div><div class="maintenance-row"><b>Pump Station 01</b><span>● Normal</span></div><div class="maintenance-row"><b>Distribution Valve 04</b><span>● Review</span></div><div class="small-note">Sample maintenance entries for interface demonstration only.</div></div></section>
+  <section class="panel"><div class="panel-head">PUMP STATION STATUS</div><div class="panel-body"><div class="status-bars"><span>Station 01</span><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div><div class="status-bars"><span>Station 02</span><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div><div class="status-bars"><span>Station 03</span><div class="bars"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div><div class="small-note">Illustrative status indicators.</div></div></section>
+  <section class="panel"><div class="panel-head">AI POTENTIAL ANOMALY ALERTS</div><div class="panel-body"><div id="anomalyCount" class="alert-count">Alerts not loaded</div><div id="anomalyList"><p class="small-note">Loading historical anomaly alerts...</p></div><button class="btn" id="anomalyButton" onclick="loadAnomalies()">REFRESH ALERTS</button><div class="small-note">Model-flagged unusual historical readings, not confirmed leaks or geolocated events.</div></div></section>
+ </aside>
+</main>
+<footer>HYDRONEX AI · INTELLIGENT WATER NETWORK COMMAND CENTER · Python · Machine Learning · FastAPI · Chart.js</footer>
+
+<script>
+
+// ==========================================
+// API CONFIGURATION
+// ==========================================
+
+const API_URL = "http://127.0.0.1:8000";
+
+
+// ==========================================
+// 1. CHECK BACKEND CONNECTION
+// ==========================================
+
+async function checkBackend() {
+
+    const status = document.getElementById("backendStatus");
+    const dot = document.getElementById("statusDot");
+
+    try {
+
+        const response = await fetch(`${API_URL}/`);
+
+        if (!response.ok) {
+            throw new Error("Backend unavailable");
+        }
+
+        status.textContent = "Backend Connected";
+
+        dot.style.background = "#38df9a";
+        dot.style.boxShadow = "0 0 10px #38df9a";
+
+    } catch (error) {
+
+        status.textContent = "Backend Disconnected - Start FastAPI";
+
+        dot.style.background = "#ff6464";
+        dot.style.boxShadow = "0 0 10px #ff6464";
+
+        console.error("Backend connection error:", error);
+    }
+}
+
+
+// ==========================================
+// 2. MANUAL FLOW PREDICTION
+// ==========================================
+
+async function predictFlow() {
+
+    const result = document.getElementById("predictionResult");
+    const button = document.getElementById("predictButton");
+
+    const payload = {
+        Lag_1: Number(document.getElementById("lag").value),
+        Rolling_Mean_7: Number(document.getElementById("mean").value),
+        Rolling_Std_7: Number(document.getElementById("std").value)
+    };
+
+    const inputValues = [
+    document.getElementById("lag").value,
+    document.getElementById("mean").value,
+    document.getElementById("std").value
+];
+
+if (
+    inputValues.some(value => value.trim() === "") ||
+    Object.values(payload).some(
+        value => !Number.isFinite(value) || value < 0
+    )
+) {
+
+        result.classList.remove("hidden");
+        result.textContent =
+            "Please enter valid non-negative numbers in all fields.";
+
+        return;
+    }
+
+    result.classList.remove("hidden");
+    result.textContent = "Generating prediction...";
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(`${API_URL}/predict`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(payload)
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Prediction failed");
+        }
+
+        result.textContent =
+            "Predicted Flow: " +
+            Number(data.predicted_flow).toFixed(4) +
+            " " +
+            (data.unit || "m³/hour");
+
+    } catch (error) {
+
+        result.textContent = "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+
+// ==========================================
+// 3. AUTOMATIC SCADA FORECAST
+// ==========================================
+
+async function loadLatestPrediction() {
+
+    const result = document.getElementById("latestResult");
+    const button = document.getElementById("forecastButton");
+
+    result.classList.remove("hidden");
+    result.textContent = "Loading historical forecast...";
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(`${API_URL}/predict-latest`);
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Forecast failed");
+        }
+
+        result.textContent =
+            "Last observed date: " +
+            (data.last_observed_date ?? "N/A") +
+
+            " | Prediction date: " +
+            (data.prediction_for ?? "N/A") +
+
+            " | Predicted flow: " +
+            (data.predicted_flow ?? "N/A") +
+
+            " " +
+            (data.unit || "m³/hour");
+
+    } catch (error) {
+
+        result.textContent = "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+
+// ==========================================
+// 4. HISTORICAL FLOW ANALYTICS
+// ==========================================
+
+let flowChartInstance = null;
+let historicalFlowRecords = [];
+
+
+// FILTER DATA BY SELECTED QUARTER
+
+function getFilteredFlowRecords() {
+
+    const dateFilter = document.getElementById("dateFilter").value;
+
+    return historicalFlowRecords.filter(record => {
+
+        const date = new Date(record.Timestamp);
+
+        if (Number.isNaN(date.getTime())) {
+            return false;
+        }
+
+        const month = date.getUTCMonth() + 1;
+
+        if (dateFilter === "q1") {
+            return month >= 1 && month <= 3;
+        }
+
+        if (dateFilter === "q2") {
+            return month >= 4 && month <= 6;
+        }
+
+        if (dateFilter === "q3") {
+            return month >= 7 && month <= 9;
+        }
+
+        if (dateFilter === "q4") {
+            return month >= 10 && month <= 12;
+        }
+
+        return true;
+    });
+}
+
+// EXPORT FILTERED DATA TO CSV
+
+function exportFilteredFlowCSV() {
+
+    const records = getFilteredFlowRecords();
+
+    const sensor = document.getElementById("sensorFilter").value;
+
+    if (!records.length) {
+        alert("No data available to export.");
+        return;
+    }
+
+    let headers = ["Timestamp"];
+
+    if (sensor === "both" || sensor === "p227") {
+        headers.push("p227");
+    }
+
+    if (sensor === "both" || sensor === "p235") {
+        headers.push("p235");
+    }
+
+    const rows = records.map(record => {
+
+        const row = [record.Timestamp];
+
+        if (sensor === "both" || sensor === "p227") {
+            row.push(record.p227);
+        }
+
+        if (sensor === "both" || sensor === "p235") {
+            row.push(record.p235);
+        }
+
+        return row;
+    });
+
+    const csvContent = "\uFEFF" + [
+    headers.join(","),
+    ...rows.map(row => row.join(","))
+].join("\n");
+
+    const blob = new Blob(
+        [csvContent],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "HydroNex_Historical_Flow_Data.csv";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// RENDER CHART
+
+function renderFlowChart() {
+
+    const status = document.getElementById("chartStatus");
+    const canvas = document.getElementById("flowChart");
+
+    const sensorFilter = document.getElementById("sensorFilter").value;
+
+    const records = getFilteredFlowRecords();
+    updateHistoricalInsights(records);
+
+    if (!records.length) {
+
+        status.textContent =
+            "No historical records are available for this date range.";
+
+        if (flowChartInstance) {
+            flowChartInstance.destroy();
+            flowChartInstance = null;
+        }
+
+        return;
+    }
+
+    const labels = records.map(record => record.Timestamp);
+
+    const p227Values = records.map(record => Number(record.p227));
+
+    const p235Values = records.map(record => Number(record.p235));
+
+    if (
+        [...p227Values, ...p235Values].some(
+            value => !Number.isFinite(value)
+        )
+    ) {
+        throw new Error("Invalid flow readings received from backend.");
+    }
+
+    if (flowChartInstance) {
+        flowChartInstance.destroy();
+    }
+
+    flowChartInstance = new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [
+
+                {
+                    label: "p227 Flow",
+                    data: p227Values,
+                    borderColor: "#22d3ee",
+                    backgroundColor: "rgba(34, 211, 238, 0.1)",
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    tension: 0.3,
+                    hidden: sensorFilter === "p235"
+                },
+
+                {
+                    label: "p235 Flow",
+                    data: p235Values,
+                    borderColor: "#a78bfa",
+                    backgroundColor: "rgba(167, 139, 250, 0.1)",
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    tension: 0.3,
+                    hidden: sensorFilter === "p227"
+                }
+
+            ]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+
+                legend: {
+                    display: true,
+                    labels: {
+                        color: "#ffffff"
+                    }
+                },
+
+                title: {
+                    display: true,
+                    text: "Historical Flow Analysis (2018)",
+                    color: "#ffffff",
+                    font: {
+                        size: 15,
+                        weight: "bold"
+                    }
+                },
+
+                tooltip: {
+                    enabled: true
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    title: {
+                        display: true,
+                        text: "Date (2018)",
+                        color: "#9ab3c6"
+                    },
+
+                    ticks: {
+                        color: "#aaaaaa",
+                        maxTicksLimit: 12,
+                        autoSkip: true
+                    },
+
+                    grid: {
+                        color: "rgba(255,255,255,0.06)"
+                    }
+
+                },
+
+                y: {
+
+                    title: {
+                        display: true,
+                        text: "Flow (m³/hour)",
+                        color: "#ffffff"
+                    },
+
+                    ticks: {
+                        color: "#aaaaaa"
+                    },
+
+                    grid: {
+                        color: "rgba(255,255,255,0.06)"
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+    const selectedRange =
+        document.getElementById("dateFilter")
+        .selectedOptions[0].textContent;
+
+    const selectedSensor =
+        document.getElementById("sensorFilter")
+        .selectedOptions[0].textContent;
+
+    status.textContent =
+        `Displaying ${records.length} daily records ` +
+        `(${selectedRange}; ${selectedSensor}) ` +
+        `from ${records[0].Timestamp} to ` +
+        `${records[records.length - 1].Timestamp}. ` +
+        "Source: Historical SCADA dataset.";
+}
+
+
+// Show real summary statistics from the currently selected historical records.
+function updateHistoricalInsights(records) {
+    const fields = [
+        ["p227", "insightP227Avg", "insightP227Max"],
+        ["p235", "insightP235Avg", "insightP235Max"]
+    ];
+    for (const [key, avgId, maxId] of fields) {
+        const values = records.map(row => Number(row[key])).filter(Number.isFinite);
+        const avgEl = document.getElementById(avgId);
+        const maxEl = document.getElementById(maxId);
+        if (!values.length) {
+            avgEl.textContent = "—";
+            maxEl.textContent = "—";
+            continue;
+        }
+        const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+        avgEl.textContent = average.toFixed(2);
+        maxEl.textContent = Math.max(...values).toFixed(2);
+    }
+    const period = document.getElementById("insightPeriod");
+    if (period) {
+        period.textContent = records.length
+            ? `Calculated from ${records.length} daily records (${records[0].Timestamp} to ${records[records.length - 1].Timestamp}). Values are historical, not live telemetry.`
+            : "No records available for the selected period.";
+    }
+}
+
+// LOAD HISTORICAL DATA FROM BACKEND
+
+async function loadFlowChart() {
+
+    const status = document.getElementById("chartStatus");
+
+    try {
+
+        status.textContent = "Loading historical flow data...";
+
+        if (typeof Chart === "undefined") {
+            throw new Error(
+                "Chart.js could not load. Check your internet connection."
+            );
+        }
+
+        const response = await fetch(`${API_URL}/historical-flow`);
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to load historical flow data."
+            );
+        }
+
+        historicalFlowRecords = result.records ?? [];
+
+        if (!historicalFlowRecords.length) {
+            throw new Error("No historical flow records available.");
+        }
+
+        renderFlowChart();
+
+        console.log(
+            "Historical chart loaded:",
+            historicalFlowRecords.length,
+            "records"
+        );
+
+    } catch (error) {
+
+        status.textContent = "Chart error: " + error.message;
+
+        console.error("Flow chart error:", error);
+    }
+}
+
+
+// UPDATE GRAPH WHEN FILTERS CHANGE
+
+document.getElementById("dateFilter").addEventListener("change", () => {
+
+    try {
+        renderFlowChart();
+    } catch (error) {
+        document.getElementById("chartStatus").textContent =
+            "Chart error: " + error.message;
+
+        console.error(error);
+    }
+
+});
+
+document.getElementById("sensorFilter").addEventListener("change", () => {
+
+    try {
+        renderFlowChart();
+    } catch (error) {
+        document.getElementById("chartStatus").textContent =
+            "Chart error: " + error.message;
+
+        console.error(error);
+    }
+
+});
+
+
+// ==========================================
+// 5. POTENTIAL ANOMALY ALERTS
+// ==========================================
+
+async function loadAnomalies() {
+
+    const count = document.getElementById("anomalyCount");
+    const list = document.getElementById("anomalyList");
+    const button = document.getElementById("anomalyButton");
+
+    count.textContent = "Loading anomaly alerts...";
+
+    list.replaceChildren();
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch(`${API_URL}/anomalies`);
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Could not load anomalies"
+            );
+        }
+
+        const records = data.alerts ?? [];
+
+        count.textContent =
+            "Total Potential Anomalies: " +
+            (data.total_anomalies ?? 0);
+
+        if (records.length === 0) {
+
+            const message = document.createElement("p");
+
+            message.textContent = "No anomaly records found.";
+
+            list.appendChild(message);
+
+            return;
+        }
+
+        const displayed = document.createElement("p");
+
+        displayed.className = "small-note";
+
+        displayed.textContent =
+            `Displaying ${records.length} latest records from historical SCADA data.`;
+
+        list.appendChild(displayed);
+
+        records.forEach((record, index) => {
+
+            const card = document.createElement("div");
+
+            card.className = "alert-item";
+
+            const heading = document.createElement("div");
+
+            heading.className = "alert-heading";
+
+            heading.textContent =
+                `Potential Unusual Flow Reading #${index + 1}`;
+
+            const timestamp = document.createElement("div");
+
+            timestamp.className = "alert-time";
+
+            timestamp.textContent =
+                `Timestamp: ${record.Timestamp ?? "N/A"}`;
+
+            const metrics = document.createElement("div");
+
+            metrics.className = "alert-metrics";
+
+            const values = [
+
+                ["p227 Flow", record.p227, "m³/hour"],
+
+                ["p235 Flow", record.p235, "m³/hour"],
+
+                ["PUMP_1", record.PUMP_1, "m³/hour"]
+
+            ];
+
+            values.forEach(([label, value, unit]) => {
+
+                const metric = document.createElement("div");
+
+                metric.className = "alert-metric";
+
+                const metricLabel = document.createElement("span");
+
+                metricLabel.textContent = label;
+
+                const metricValue = document.createElement("strong");
+
+                metricValue.textContent =
+                    value == null
+                        ? "N/A"
+                        : `${value} ${unit}`;
+
+                metric.appendChild(metricLabel);
+
+                metric.appendChild(metricValue);
+
+                metrics.appendChild(metric);
+
+            });
+
+            const score = document.createElement("div");
+
+            score.className = "anomaly-score";
+
+            const scoreLabel = document.createElement("span");
+
+            scoreLabel.textContent =
+                "Isolation Forest Anomaly Score";
+
+            const scoreValue = document.createElement("strong");
+
+            const numericScore = Number(record.Anomaly_Score);
+
+            scoreValue.textContent =
+                Number.isFinite(numericScore)
+                    ? numericScore.toFixed(6)
+                    : "N/A";
+
+            score.appendChild(scoreLabel);
+
+            score.appendChild(scoreValue);
+
+            card.appendChild(heading);
+
+            card.appendChild(timestamp);
+
+            card.appendChild(metrics);
+
+            card.appendChild(score);
+
+            list.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        count.textContent = "Unable to load alerts";
+
+        const message = document.createElement("p");
+
+        message.textContent = "Error: " + error.message;
+
+        list.appendChild(message);
+
+        console.error("Anomaly loading error:", error);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+}
+
+
+// ==========================================
+// 6. INITIAL BACKEND AND CHART LOADING
+// ==========================================
+
+checkBackend();
+
+loadFlowChart();
+
+
+loadAnomalies();
+
+// Compact illustrative charts for command-center panels.
+// These values are interface demos, not live SCADA measurements.
+function makeMiniChart(id, type, labels, datasets) {
+    const canvas = document.getElementById(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    new Chart(canvas, {
+        type,
+        data: { labels, datasets },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#b9d2df", boxWidth: 8, font: { size: 8 } } } },
+            scales: {
+                x: { ticks: { color: "#8eabba", font: { size: 8 }, maxRotation: 0 }, grid: { color: "#ffffff0c" } },
+                y: { ticks: { color: "#8eabba", font: { size: 8 } }, grid: { color: "#ffffff12" }, beginAtZero: true }
+            }
+        }
+    });
+}
+makeMiniChart("consumptionChart", "line", ["10:13","10:14","10:15","10:16","10:17","10:18","10:19"],
+    [{label:"Demo consumption",data:[850,1250,1100,1500,1300,2200,2700],borderColor:"#43d9a1",backgroundColor:"#43d9a122",fill:true,tension:.35,pointRadius:1}]);
+makeMiniChart("breakChart", "bar", ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    [{label:"Illustrative events",data:[3,5,2,4,3,2,5,3,4,2,4,3],backgroundColor:"#24a8cf"}]);
+makeMiniChart("plantChart", "bar", ["10-13","10-14","10-15","10-16","10-17","10-18"],
+    [{label:"Production",data:[62,70,65,75,68,78],backgroundColor:"#e8b83d"},{label:"Demand",data:[55,61,58,67,63,70],backgroundColor:"#2eb6db"}]);
+
+</script>
+</body>
+</html>
+# This is lonk to paste to oepn =
+http://127.0.0.1:5501/index.html
